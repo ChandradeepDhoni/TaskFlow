@@ -6,6 +6,7 @@ const jwtSecret = require('../config/security');
 const User = require('../models/User');
 const RevokedToken = require('../models/RevokedToken');
 const authMiddleware = require('../middleware/authMiddleware');
+const rateLimitMiddleware = require('../middleware/rateLimitMiddleware');
 const asyncHandler = require('../utils/asyncHandler');
 
 const router = express.Router();
@@ -18,7 +19,7 @@ const safeUser = (user) => ({
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const createToken = (user) => jwt.sign({ sub: user.id }, jwtSecret, { expiresIn: '1d' });
 
-router.post('/register', asyncHandler(async (req, res) => {
+router.post('/register', rateLimitMiddleware, asyncHandler(async (req, res) => {
     const { name, email, password } = req.body || {};
     if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 80) return res.status(400).json({ message: 'Name must be between 2 and 80 characters.' });
     if (typeof email !== 'string' || !emailPattern.test(email.trim()) || email.trim().length > 254) return res.status(400).json({ message: 'Enter a valid email address.' });
@@ -30,7 +31,7 @@ router.post('/register', asyncHandler(async (req, res) => {
     return res.status(201).json({ user: safeUser(user), token: createToken(user) });
 }));
 
-router.post('/login', asyncHandler(async (req, res) => {
+router.post('/login', rateLimitMiddleware, asyncHandler(async (req, res) => {
     const { email, password } = req.body || {};
     if (typeof email !== 'string' || !emailPattern.test(email.trim()) || typeof password !== 'string') return res.status(400).json({ message: 'A valid email and password are required.' });
     const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash');
