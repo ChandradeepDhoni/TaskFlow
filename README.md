@@ -88,7 +88,7 @@ npm ci
 
 Create `backend/.env` by copying `backend/.env.example`. Replace the MongoDB URI placeholders locally. Configure Atlas Network Access to allow the machine running the backend and give the database user only the database permissions it needs. Do not commit `.env` or share the URI.
 
-The backend loads `backend/.env` at startup and connects before it begins listening. `MONGO_URI` is required. `MONGO_DB_NAME` is optional and defaults to the database name in the URI. `JWT_SECRET` is optional for local development; when it is blank, the backend creates a random key for that server run. Set a securely generated value in the deployment environment for stable sessions.
+The backend loads `backend/.env` at startup and connects before it begins listening. `MONGO_URI` is required. `MONGO_DB_NAME` is optional and defaults to the database name in the URI. For deployments, set `JWT_SECRET` to at least 32 securely generated random bytes and store it in the deployment secret store. Generate a 32-byte value with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`; the command prints a 64-character hex string representing 32 random bytes. Never commit or share the generated value. For local development, `JWT_SECRET` may be left blank; the backend then generates a random 32-byte key for that server run, so tokens do not remain valid after a restart.
 
 **Current database limitation:** The MongoDB Atlas connection currently fails during the TLS handshake. Successful database connectivity and end-to-end MongoDB integration have not been verified.
 
